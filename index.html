@@ -58,6 +58,31 @@ body:has(#comparison:not([hidden])) header{display:none}
 .motionStage .openingCup{height:100%;width:auto;left:54%;transform:translateX(-50%);position:absolute}
 .opening[data-mode="2"] .motionStage video{filter:url(#paperKey)}
 .opening[data-mode="2"] .visual.running{background:linear-gradient(90deg,var(--tone) 35%,white 35%)}
+
+#motionToggle{margin-left:auto;font-weight:700}
+#variants.digital{grid-template-columns:repeat(2,minmax(0,1fr));max-width:min(94vw,138dvh);gap:1.5vh 1.5vw}
+#variants.digital .screen,dialog .screen{position:relative;inset:auto;width:100%;outline:0;box-shadow:none;container-type:inline-size;display:block}
+.screen .boardBase{width:100%;height:100%;position:absolute;inset:0}#variants.digital .screen img{height:100%;max-height:none;object-fit:fill}
+#variants.digital .screen .seal img{width:708.66142%;height:auto}
+#variants.digital .screen:after,dialog .screen:after{box-shadow:none}
+#variants.digital .view{width:100%;display:block;aspect-ratio:2;overflow:hidden}
+#variants.digital .row{align-items:center}
+#variants.digital .row button:first-child{text-wrap:balance}
+#variants.digital .row button:last-child{white-space:nowrap}
+dialog .screen{width:min(94vw,160vh)}
+#comparison.frozen .screen *{animation-play-state:paused!important}
+@media(max-width:780px) and (orientation:portrait){
+ #comparison:has(.digital){margin-top:12px}#comparison:has(.digital) h2{font-size:26px}
+ #comparison:has(.digital) .filters{display:grid;grid-template-columns:1fr 1fr;gap:10px 6px;margin:10px 0;padding:10px 0}
+ #comparison:has(.digital) select{min-width:0;font-size:14px;padding:0}
+ #variants.digital{grid-template-columns:1fr;max-width:min(92vw,calc(50dvh - 134px));gap:8px}
+ #variants.digital article{gap:3px}#variants.digital .row{gap:4px;font-size:12px}
+ #variants.digital .row button:last-child{font-size:11px}
+}
+@media(max-height:560px) and (orientation:landscape){#variants.digital{max-width:94vw}}
+
+#variants.digital{margin-inline:auto}#variants.digital .screen:before,dialog .screen:before{display:none}
+@media(max-width:780px) and (orientation:portrait){body:has(#comparison:not([hidden]) .digital) header{display:none}#variants.digital{max-width:min(92vw,calc(50dvh - 121px))}}
 </style>
 <header><strong>экспокрым</strong><span>Айдентика 2027</span><button id="compare">Сравнить</button><button id="home">Все концепции</button><button id="pause">Пауза</button></header>
 <section id="intro"><div class="row"><h2>Выберите концепцию</h2><select id="introEvent" aria-label="Мероприятие для сравнения"></select></div><div id="choices"></div></section><nav><select aria-label="Мероприятие" id="event"></select><div id="styles" role="group" aria-label="Концепция"></div></nav>
@@ -69,7 +94,7 @@ body:has(#comparison:not([hidden])) header{display:none}
 <section class="social"><div><h2>В ленте</h2><div class="formats"><button id="post">Пост</button><button id="story">Сторис</button></div><p></p><div class="label"><button>Баннер 1000×1000 ↗</button></div></div><div class="scene phone"><div class="photo"><div class="feed"><b>Экспокрым</b><img class="art"><svg viewBox="0 0 92 24" stroke="currentColor" stroke-width="1.7" fill="none"><path d="M12 21Q-5 9 4 4Q8 1 12 6Q17 1 21 5Q27 10 12 21ZM37 21L38 17A9 9 0 1 1 42 20ZM68 6L89 2L82 22L78 12Z M78 12L89 2"/></svg><span></span></div></div></div></section><section id="events"><h2>Мероприятия</h2><div></div></section></main>
 <footer>Экспокрым / 2027<button id="next">Следующее мероприятие ↑</button></footer>
 <section id="comparison" hidden><div class="row"><h2>Сравнение</h2><button id="back">Вернуться ×</button></div>
-<div class="filters"><select id="axis" aria-label="Что сравнить"><option>Мероприятия</option><option>Концепции</option></select><select id="fixed" aria-label="Общее для сравнения"></select><select id="kind" aria-label="Носитель"><option>Билборд 6×3 м</option><option>Пост</option><option>Сторис</option><option>Диплом</option><option>Бейдж</option><option>Иллюстрация</option></select></div><div id="variants"></div></section>
+<div class="filters"><select id="axis" aria-label="Что сравнить"><option>Мероприятия</option><option>Концепции</option></select><select id="fixed" aria-label="Общее для сравнения"></select><select id="kind" aria-label="Носитель"><option>Билборд 6×3 м</option><option>Пост</option><option>Сторис</option><option>Диплом</option><option>Бейдж</option><option>Иллюстрация</option><option selected>Цифровой щит</option></select><button id="motionToggle">Пауза</button></div><div id="variants"></div></section>
 <dialog><button>Закрыть ×</button><div></div></dialog>
 <svg aria-hidden="true" width="0" height="0" style="position:absolute"><defs><filter id="paperKey" color-interpolation-filters="sRGB" x="0%" y="0%" width="100%" height="100%"><feColorMatrix type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  -2.5 -2.5 -2.5 0 6.95"/></filter></defs></svg>
 <script src="media/opening.js"></script><script src="media/three.min.js"></script><script src="media/cup.js"></script><script>
@@ -101,11 +126,75 @@ if(model){try{if(!cup){cup=makeCup(screenEl);cup.surface=$('.objects')}cup(time)
 ev.onchange=()=>{e=+ev.value;render()};$('#digital').onclick=()=>{live=true;render()};$('#print').onclick=()=>{live=false;render()};$('#pause').onclick=()=>{paused=!paused;play()};$('#next').onclick=()=>{e=(e+1)%4;render();scrollTo({top:0,behavior:paused?'instant':'smooth'})};
 const panel=$('#comparison'),axis=$('#axis'),fixed=$('#fixed'),kind=$('#kind'),grid=$('#variants');let previousY=0;
 function populate(){fixed.replaceChildren();(axis.selectedIndex?names:titles).forEach((t,i)=>fixed.add(new Option(t,i)));fixed.selectedIndex=axis.selectedIndex?e:s;drawGrid()}
-function drawGrid(){const a=axis.selectedIndex,k=kind.selectedIndex,f=fixed.selectedIndex;grid.classList.toggle('wide',k===0||k===5);grid.replaceChildren();
-for(let i=0;i<4;i++){let eventIndex=a?f:i,styleIndex=a?i:f,n=eventIndex*4+styleIndex,title=(a?titles:names)[i],url='media/'+[n+'3',n+'2','story'+n,n+'0',n+'1','hero'+n][k]+'.webp';let row=document.createElement('article');row.innerHTML='<button class="view"><img src="'+url+'" alt="'+title+', '+kind.value+'"></button><div class="row"><button>'+title+'</button><button>Вся серия ↗</button></div>';row.querySelector('.view').onclick=()=>{let m=new Image();m.src=url;m.alt=title;$('dialog div').replaceChildren(m);dlg.showModal()};row.querySelectorAll('.row button').forEach(b=>b.onclick=()=>{e=eventIndex;s=styleIndex;story=k===2;panel.hidden=true;intro.hidden=true;render();scrollTo(0,0)});grid.append(row)}}
-$('#compare').onclick=()=>{previousY=scrollY;panel.hidden=false;setOpening(e,s,false);vid.pause();populate();scrollTo(0,0);axis.focus({preventScroll:true})};$('#back').onclick=()=>{panel.hidden=true;play();scrollTo(0,previousY);$('#compare').focus({preventScroll:true})};axis.onchange=populate;fixed.onchange=kind.onchange=drawGrid;document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!panel.hidden&&!dlg.open)$('#back').click()});
+
+const toggleMotion=$('#motionToggle');
+let comparisonCup,comparisonSurface,comparisonClock=0,comparisonPaused=paused,comparisonRaf=0,comparisonLast=0;
+const motionCells=[];
+function clearMotion(){
+ cancelAnimationFrame(comparisonRaf);comparisonRaf=0;comparisonClock=0;comparisonLast=0;
+ for(const cell of motionCells){if(cell.video){cell.video.pause();cell.video.removeAttribute('src');cell.video.load()}}
+ motionCells.length=0;
+}
+function motionTick(now){
+ if(comparisonPaused||panel.hidden||!motionCells.length)return;
+ comparisonRaf=requestAnimationFrame(motionTick);
+ if(now-comparisonLast<33)return;
+ comparisonClock+=Math.min(.06,(now-comparisonLast)/1000);comparisonLast=now;
+ for(const c of motionCells){
+  if(c.isCup)comparisonCup(comparisonClock);
+  if(c.ctx)paintOrbits(c.ctx,comparisonClock,c.style)
+ }
+}
+function syncMotion(){
+ cancelAnimationFrame(comparisonRaf);
+ const stop=comparisonPaused||panel.hidden||document.hidden;
+ toggleMotion.textContent=comparisonPaused?'Воспроизвести':'Пауза';
+ panel.classList.toggle('frozen',stop);
+ for(const cell of motionCells){
+  cell.root.getAnimations({subtree:true}).forEach(a=>stop?a.pause():a.play());
+  if(cell.video){if(stop)cell.video.pause();else cell.video.play().catch(()=>{})}
+ }
+ if(!stop&&motionCells.length){comparisonLast=performance.now();comparisonRaf=requestAnimationFrame(motionTick)}
+}
+toggleMotion.onclick=()=>{comparisonPaused=!comparisonPaused;syncMotion()};
+document.addEventListener('visibilitychange',()=>{if(motionCells.length)syncMotion()});
+function digitalBoard(row,eventIndex,style,url,title){
+ const button=row.querySelector('.view'),root=document.createElement('span');
+ button.setAttribute('aria-label','Увеличить щит · '+title);
+ button.replaceChildren(root);
+ root.className='screen event'+eventIndex+(eventIndex===0?' agro':'')+(style>1?' side':'')+(style===2?' strip':'');
+ const cell={root,style};motionCells.push(cell);
+ const base=new Image();base.src=url;base.alt=title;base.className='boardBase';root.append(base);
+ if(style>1){
+  const seal=document.createElement('span');seal.className='seal';const letters=new Image();letters.alt='';letters.src=url;seal.append(letters);root.append(seal)
+ }
+ const plate=eventIndex===3?'media/160.webp':'media/type'+eventIndex+'.webp';
+ if(style===3&&movies[eventIndex]){
+  const v=document.createElement('video');cell.video=v;v.muted=true;v.loop=true;v.playsInline=true;v.preload='auto';v.hidden=true;
+  const under=new Image();under.src=plate;
+  Promise.all([under.decode(),new Promise(resolve=>v.onloadeddata=resolve)]).then(()=>{if(root.isConnected){base.src=plate;v.hidden=false}}).catch(()=>{});
+  v.src=movies[eventIndex];root.append(v)
+ }else if(style===3){
+  try{
+   if(!comparisonCup){comparisonCup=makeCup(root);comparisonSurface=root.lastChild}
+   root.classList.add('model');root.append(comparisonSurface);comparisonCup(0);cell.isCup=true;base.src=plate;
+  }catch(error){root.classList.remove('model');console.warn(error)}
+ }
+ if(style!==3||(!cell.isCup&&!cell.video)){
+  if(style<2){const spin=new Image();spin.alt='';spin.src=url;spin.className='spin';root.append(spin)}
+  let layer=document.createElement('canvas');layer.width=1300;layer.height=650;root.append(layer);
+  cell.ctx=layer.getContext('2d');paintOrbits(cell.ctx,0,style)
+ }
+ button.onclick=()=>{
+  $('dialog div').replaceChildren(root);dlg.showModal();
+  dlg.addEventListener('close',()=>{button.append(root);syncMotion()},{once:true})
+ };
+}
+function drawGrid(){clearMotion();const a=axis.selectedIndex,k=kind.selectedIndex,f=fixed.selectedIndex;toggleMotion.hidden=k!==6;grid.classList.toggle('digital',k===6);grid.classList.toggle('wide',k===0||k===5||k===6);grid.replaceChildren();
+for(let i=0;i<4;i++){let eventIndex=a?f:i,styleIndex=a?i:f,n=eventIndex*4+styleIndex,title=(a?titles:names)[i],url='media/'+[n+'3',n+'2','story'+n,n+'0',n+'1','hero'+n,n+'3'][k]+'.webp';let row=document.createElement('article');row.innerHTML='<button class="view"><img src="'+url+'" alt="'+title+', '+kind.value+'"></button><div class="row"><button>'+title+'</button><button>Вся серия ↗</button></div>';row.querySelector('.view').onclick=()=>{let m=new Image();m.src=url;m.alt=title;$('dialog div').replaceChildren(m);dlg.showModal()};if(k===6)digitalBoard(row,eventIndex,styleIndex,url,title);row.querySelectorAll('.row button').forEach(b=>b.onclick=()=>{e=eventIndex;s=styleIndex;story=k===2;if(k===6)live=true;clearMotion();panel.hidden=true;intro.hidden=true;render();scrollTo(0,0)});grid.append(row)}if(k===6)syncMotion()}
+$('#compare').onclick=()=>{previousY=scrollY;panel.hidden=false;document.body.classList.remove('paused');setOpening(e,s,false);vid.pause();populate();scrollTo(0,0);axis.focus({preventScroll:true})};$('#back').onclick=()=>{if(location.hash==='#digital')history.replaceState(null,'',location.pathname+location.search);clearMotion();panel.hidden=true;play();scrollTo(0,previousY);$('#compare').focus({preventScroll:true})};axis.onchange=populate;fixed.onchange=kind.onchange=drawGrid;document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!panel.hidden&&!dlg.open)$('#back').click()});
 function show(i){let m=document.createElement(i<0?'video':'img');m.src=i<0?movies[e]:path(i);if(i<0){m.controls=m.autoplay=m.muted=m.playsInline=true}m.alt=names[e];$('dialog div').replaceChildren(m);dlg.showModal();play()}
-dlg.onclick=ev=>{if(ev.target.tagName!=='VIDEO')dlg.close()};dlg.onclose=()=>{$('dialog div').replaceChildren();play()};all('.scene').forEach((n,i)=>n.onclick=()=>show(i===0&&film?-1:[3,0,1,2][i]));all('.label button').forEach((b,i)=>b.onclick=()=>show(i));$('#movie').onclick=()=>show(-1);$('#flat').onclick=()=>show(3);render();
+dlg.onclick=ev=>{if(ev.target.tagName!=='VIDEO')dlg.close()};dlg.onclose=()=>{$('dialog div').replaceChildren();if(panel.hidden)play()};all('.scene').forEach((n,i)=>n.onclick=()=>show(i===0&&film?-1:[3,0,1,2][i]));all('.label button').forEach((b,i)=>b.onclick=()=>show(i));$('#movie').onclick=()=>show(-1);$('#flat').onclick=()=>show(3);render();
 const ctx=$('.screen canvas').getContext('2d');let last=0,onscreen=true;new IntersectionObserver(([a])=>onscreen=a.isIntersecting).observe(screenEl);
-function frame(now){requestAnimationFrame(frame);if(now-last<32)return;let dt=Math.min(.05,(now-last)/1000);last=now;if(!panel.hidden||!intro.hidden||!onscreen||paused||film||!live||dlg.open)return;time+=dt;if(model){cup(time);return}ctx.clearRect(0,0,1300,650);let side=s>1;for(let k of [-1,1]){let tilt=.42*Math.sin(time*.55+k)+k*.55,rx=side?187:392,ry=rx*(.43+.14*Math.cos(time*.62+k));for(let j=0;j<160;j++){let a=j*Math.PI/80+time*.73*k,z=Math.sin(a),r=1/(1-.16*z),x=rx*Math.cos(a)*r,y=ry*z*r,X=(side?198:650)+x*Math.cos(tilt)-y*Math.sin(tilt),Y=325+x*Math.sin(tilt)+y*Math.cos(tilt);if(!j){ctx.beginPath();ctx.moveTo(X,Y);continue}ctx.lineTo(X,Y);ctx.lineWidth=(1+z*.55)*(j<20?3:1.1);ctx.strokeStyle=(s%2?'rgba(43,130,178,':'rgba(255,255,255,')+((j<20?.67-j*.028:.19)*(z<0?.23:1))+')';ctx.stroke();ctx.beginPath();ctx.moveTo(X,Y);if(j===1){ctx.save();ctx.shadowBlur=18;ctx.shadowColor='white';ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(X,Y,5*r,0,7);ctx.fill();ctx.restore();ctx.beginPath();ctx.moveTo(X,Y)}}}}requestAnimationFrame(frame);render()
+function frame(now){requestAnimationFrame(frame);if(now-last<32)return;let dt=Math.min(.05,(now-last)/1000);last=now;if(!panel.hidden||!intro.hidden||!onscreen||paused||film||!live||dlg.open)return;time+=dt;if(model){cup(time);return}paintOrbits(ctx,time,s)}function paintOrbits(ctx,time,s){ctx.clearRect(0,0,1300,650);let side=s>1;for(let k of [-1,1]){let tilt=.42*Math.sin(time*.55+k)+k*.55,rx=side?187:392,ry=rx*(.43+.14*Math.cos(time*.62+k));for(let j=0;j<160;j++){let a=j*Math.PI/80+time*.73*k,z=Math.sin(a),r=1/(1-.16*z),x=rx*Math.cos(a)*r,y=ry*z*r,X=(side?198:650)+x*Math.cos(tilt)-y*Math.sin(tilt),Y=325+x*Math.sin(tilt)+y*Math.cos(tilt);if(!j){ctx.beginPath();ctx.moveTo(X,Y);continue}ctx.lineTo(X,Y);ctx.lineWidth=(1+z*.55)*(j<20?3:1.1);ctx.strokeStyle=(s%2?'rgba(43,130,178,':'rgba(255,255,255,')+((j<20?.67-j*.028:.19)*(z<0?.23:1))+')';ctx.stroke();ctx.beginPath();ctx.moveTo(X,Y);if(j===1){ctx.save();ctx.shadowBlur=18;ctx.shadowColor='white';ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(X,Y,5*r,0,7);ctx.fill();ctx.restore();ctx.beginPath();ctx.moveTo(X,Y)}}}}requestAnimationFrame(frame);render();if(location.hash==="#digital")$("#compare").click()
 </script></html>
