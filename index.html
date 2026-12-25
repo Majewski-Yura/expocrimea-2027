@@ -102,6 +102,36 @@ dialog .artPreview{width:min(92vw,108dvh)}
  #variants.animatedArt .row button:last-child{font-size:12px}
 }
 @media(max-height:560px) and (orientation:landscape){#variants.animatedArt{width:min(100%,115dvh)}}
+
+.motionStory{position:relative;display:block;aspect-ratio:9/16;overflow:hidden;isolation:isolate;background:white;width:100%}
+.motionStory img,#variants .motionStory img,dialog .motionStory img{position:absolute;inset:0;width:100%;height:100%;max-height:none;object-fit:contain;display:block}
+.motionStory .poster{z-index:2}
+.motionStory.running.ready .poster,.motionStory.medal .poster{visibility:hidden}
+.motionStory .motionStage{inset:0 auto auto 0;width:100%;height:55.7%;mask-image:radial-gradient(circle at 82.41% 31.23%,transparent 0 12.6%,black 15%),linear-gradient(black 90%,transparent);mask-composite:intersect}
+.motionStory .motionStage video{position:absolute;left:-24%;width:110%;height:100%;mask-image:linear-gradient(to right,black 91%,transparent 99%);filter:url(#paperKey)}
+.motionStory[data-event="1"] video{left:-28%;mask-image:linear-gradient(to right,black 88%,transparent)}
+.motionStory[data-event="3"] video{left:-26%}
+.motionStory .openingCup{left:40%;height:96%}
+.motionStory.medal .motionStage{left:-11%;top:19.6%;width:122%;height:50.8%;mask-image:radial-gradient(circle closest-side,transparent 47%,black 55%,black 96%,transparent 109%)}
+.motionStory.medal[data-mode="1"] .motionStage{top:21%;mask-image:radial-gradient(circle closest-side,transparent 40%,black 49%,black 96%,transparent 108%)}
+.feed>.motionStory{position:absolute;inset:0;display:none}
+.story .feed>.motionStory{display:block}
+.story .feed>.art{visibility:hidden}
+dialog .motionStory{width:min(90vw,46dvh)}
+#variants.stories{max-width:min(100%,164dvh);margin-inline:auto}
+#variants.stories .view{width:min(100%,39dvh);align-self:center}
+#variants.stories article{justify-content:start}
+@media(max-width:780px) and (orientation:portrait){
+ body:has(#comparison:not([hidden]) .stories) header{display:none}
+ #comparison:has(.stories){margin-top:12px}
+ #comparison:has(.stories) .filters{display:grid;grid-template-columns:1fr 1fr;gap:10px 6px;margin:10px 0;padding:10px 0}
+ #comparison:has(.stories) select{width:100%;min-width:0;font-size:14px;padding:0}
+ #variants.stories{gap:12px;max-width:min(100%,calc(56dvh - 123px))}
+ #variants.stories article{gap:4px}
+ #variants.stories .row{gap:3px;align-items:start}
+ #variants.stories .row button{font-size:12px}
+ #variants.stories .row button:last-child{display:none}
+}
 </style>
 <header><strong>экспокрым</strong><span>Айдентика 2027</span><button id="compare">Сравнить</button><button id="home">Все концепции</button><button id="pause">Пауза</button></header>
 <section id="intro"><div class="row"><h2>Выберите концепцию</h2><select id="introEvent" aria-label="Мероприятие для сравнения"></select></div><div id="choices"></div></section><nav><select aria-label="Мероприятие" id="event"></select><div id="styles" role="group" aria-label="Концепция"></div></nav>
@@ -133,7 +163,32 @@ picker.onchange=()=>{e=+picker.value;compare()};$('#home').onclick=()=>{intro.hi
 $('#post').onclick=()=>{story=false;render()};$('#story').onclick=()=>{story=true;render()};
 const path=i=>story&&i===2?'media/story'+(e*4+s)+'.webp':'media/'+(e*4+s)+i+'.webp';
 const setOpening=createOpening($('.visual'));
-function play(){if(intro.hidden)setOpening(e,s,panel.hidden&&!paused&&!dlg.open);document.body.classList.toggle('paused',paused);$('#pause').textContent=paused?'Включить движение':'Пауза';if(panel.hidden&&intro.hidden&&film&&!paused&&!dlg.open)vid.play().catch(()=>{});else vid.pause()}
+
+function createStoryPlayer(){
+ const root=document.createElement('div');
+ root.className='motionStory';
+ root.innerHTML='<img class="paper" alt=""><img class="poster" alt="">';
+ const paper=root.firstChild,poster=paper.nextSibling,update=createOpening(root);
+ let current=-1;
+ function display(i,k,on){
+  const index=i*4+k;
+  if(current!==index){
+   current=index;root.dataset.event=i;root.dataset.mode=k;
+   root.classList.toggle('medal',k<2);root.classList.remove('ready');
+   root.setAttribute('role','img');root.setAttribute('aria-label',names[i]+', '+titles[k]+', сторис');
+   poster.src='media/story'+index+'.webp';
+   paper.src='media/'+(k<2?'story':'plate')+index+'.webp';
+   paper.decode().then(()=>{if(current===index)root.classList.add('ready')}).catch(()=>{});
+  }
+  update(i,k,on)
+ }
+ return {root,display}
+}
+const phonePlayer=createStoryPlayer(),storyPlayers=[];
+$('.feed').append(phonePlayer.root);
+function play(){
+ if(story&&intro.hidden&&panel.hidden)phonePlayer.display(e,s,!paused);
+if(intro.hidden)setOpening(e,s,panel.hidden&&!paused&&!dlg.open);document.body.classList.toggle('paused',paused);$('#pause').textContent=paused?'Включить движение':'Пауза';if(panel.hidden&&intro.hidden&&film&&!paused&&!dlg.open)vid.play().catch(()=>{});else vid.pause()}
 function ctxClear(){$('.screen canvas').getContext('2d').clearRect(0,0,1300,650)}const motifs=['колосья пшеницы','молекулярная структура','золотой кубок с красной лентой','замок и парусник'];
 const objects=['Зелёная лента огибает золотые колосья.','Бирюзовые сферы соединены тонкими золотыми связями.','Красная лента обвивает кубок, а на медали виден знак чемпионата.','Стеклянные волны связывают замок и парусник.'];
 const stamps=['колос и подсолнух','схема деления клетки','монограмма чемпионата','три волны'];
@@ -141,7 +196,7 @@ $('#down').onclick=()=>$('.title').scrollIntoView({behavior:paused?'instant':'sm
 function render(){let hero=$('#keyart');hero.src='media/hero'+(e*4+s)+'.webp';hero.alt=s<2?'Стеклянные орбиты и эмблема '+names[e]:motifs[e];$('.opening').dataset.mode=s;$('.opening').style.setProperty('--tone',['#00633e','#006473','#971d12','#0056ae'][e]);$('.description h2').textContent=titles[s];$('.description p').textContent=[ 'В центре эмблемы '+stamps[e]+'. Дата и город идут по кругу. На тёмном фоне блики подчёркивают глубину стеклянных орбит.', 'В центре композиции '+stamps[e]+'. Цветные орбиты отбрасывают мягкие тени на светлый фон, как стекло на белой бумаге.',objects[e]+' Иллюстрация пересекает границу цветной полосы и связывает две части макета.',objects[e]+' На белом фоне видны тонкие края стекла. Рядом с иллюстрацией остаётся место для крупного названия.'][s];$('.seal img').src=path(3);all('#events button').forEach((b,i)=>b.setAttribute('aria-current',i===e));ev.value=e;$('h1').textContent=names[e];$('.copy h2').textContent='Билборд 6×3 м';$('.copy p').textContent=copy[s];$('.social p').textContent=posts[s];$('.feed span').textContent=names[e]+' · '+dates[e].replace(' · ',' 2027 · ');all('#styles button').forEach((b,i)=>b.setAttribute('aria-pressed',i===s));$('#digital').setAttribute('aria-pressed',live);$('#print').setAttribute('aria-pressed',!live);ctxClear();model=e===2&&s===3&&live;
 if(!model&&$('.objects'))$('.objects').remove();
 if(model&&cup&&!$('.objects'))screenEl.append(cup.surface);
-if(model){try{if(!cup){cup=makeCup(screenEl);cup.surface=$('.objects')}cup(time)}catch(err){model=false;console.warn(err)}}film=!!movies[e]&&s===3&&live;if(intro.hidden&&film&&vid.getAttribute('src')!==movies[e]){vid.style.visibility='hidden';vid.onloadeddata=()=>{vid.style.visibility='visible'};vid.src=movies[e]}$('#movie').hidden=!movies[e]||s!==3;$('.phone').classList.toggle('story',story);$('#post').setAttribute('aria-pressed',!story);$('#story').setAttribute('aria-pressed',story);$('.social h2').textContent=story?'В сторис':'В ленте';$('.social .label button').textContent=story?'Сторис 1080×1920 ↗':'Баннер 1000×1000 ↗';if(story)$('.social p').textContent='Вертикальный анонс на весь экран. Сверху и снизу оставлено место для интерфейса телефона.';screenEl.className='screen '+(live?'':'static ')+(film?'film ':'')+(s>1?'side ':'')+(s===2?'strip':'')+' event'+e+(e===0?' agro':'')+(model?' model':'');vid.style.display=film?'block':'none';$('.spin').src=path(3);all('.art').forEach((im,i)=>{let j=[3,0,1,2][i];im.src=i===0&&(film||model)?(e===3?'media/160.webp':'media/type'+e+'.webp'):path(j);im.alt=names[e]+', '+['билборд','диплом','бейдж','баннер'][i];if(!paused&&i!==0)im.animate([{opacity:.4},{opacity:1}],{duration:450})});play()}
+if(model){try{if(!cup){cup=makeCup(screenEl);cup.surface=$('.objects')}cup(time)}catch(err){model=false;console.warn(err)}}film=!!movies[e]&&s===3&&live;if(intro.hidden&&film&&vid.getAttribute('src')!==movies[e]){vid.style.visibility='hidden';vid.onloadeddata=()=>{vid.style.visibility='visible'};vid.src=movies[e]}$('#movie').hidden=!movies[e]||s!==3;$('.phone').classList.toggle('story',story);$('#post').setAttribute('aria-pressed',!story);$('#story').setAttribute('aria-pressed',story);$('.social h2').textContent=story?'В сторис':'В ленте';$('.social .label button').textContent=story?'Сторис в движении ↗':'Баннер 1000×1000 ↗';if(story)$('.social p').textContent='Вертикальный анонс на весь экран. Сверху и снизу оставлено место для интерфейса телефона.';screenEl.className='screen '+(live?'':'static ')+(film?'film ':'')+(s>1?'side ':'')+(s===2?'strip':'')+' event'+e+(e===0?' agro':'')+(model?' model':'');vid.style.display=film?'block':'none';$('.spin').src=path(3);all('.art').forEach((im,i)=>{let j=[3,0,1,2][i];im.src=i===0&&(film||model)?(e===3?'media/160.webp':'media/type'+e+'.webp'):path(j);im.alt=names[e]+', '+['билборд','диплом','бейдж','баннер'][i];if(!paused&&i!==0)im.animate([{opacity:.4},{opacity:1}],{duration:450})});play()}
 ev.onchange=()=>{e=+ev.value;render()};$('#digital').onclick=()=>{live=true;render()};$('#print').onclick=()=>{live=false;render()};$('#pause').onclick=()=>{paused=!paused;play()};$('#next').onclick=()=>{e=(e+1)%4;render();scrollTo({top:0,behavior:paused?'instant':'smooth'})};
 const panel=$('#comparison'),axis=$('#axis'),fixed=$('#fixed'),kind=$('#kind'),grid=$('#variants');let previousY=0;
 function populate(){fixed.replaceChildren();(axis.selectedIndex?names:titles).forEach((t,i)=>fixed.add(new Option(t,i)));fixed.selectedIndex=axis.selectedIndex?e:s;drawGrid()}
@@ -151,6 +206,16 @@ let comparisonCup,comparisonSurface,comparisonClock=0,comparisonPaused=paused,co
 const motionCells=[];
 
 const artPlayers=[];
+function animatedStory(row,slot,i,k,title){
+ const player=storyPlayers[slot]??=createStoryPlayer();
+ const button=row.querySelector('.view'),root=player.root;
+ button.replaceChildren(root);button.setAttribute('aria-label','Увеличить сторис · '+title);
+ motionCells.push({root,setPlaying:on=>player.display(i,k,on)});
+ button.onclick=()=>{
+  $('dialog div').replaceChildren(root);dlg.showModal();syncMotion();
+  dlg.addEventListener('close',()=>{button.append(root);syncMotion()},{once:true});
+ };
+}
 function animatedIllustration(row,slot,i,k,url,title){
  const button=row.querySelector('.view');
  if(!artPlayers[slot]){
@@ -234,12 +299,19 @@ function digitalBoard(row,eventIndex,style,url,title){
   dlg.addEventListener('close',()=>{button.append(root);syncMotion()},{once:true})
  };
 }
-function drawGrid(){clearMotion();const a=axis.selectedIndex,k=kind.selectedIndex,f=fixed.selectedIndex;toggleMotion.hidden=k<6;grid.classList.toggle('animatedArt',k===7);grid.classList.toggle('digital',k===6);grid.classList.toggle('wide',k===0||k===5||k===6);grid.replaceChildren();
-for(let i=0;i<4;i++){let eventIndex=a?f:i,styleIndex=a?i:f,n=eventIndex*4+styleIndex,title=(a?titles:names)[i],url='media/'+[n+'3',n+'2','story'+n,n+'0',n+'1','hero'+n,n+'3','hero'+n][k]+'.webp';let row=document.createElement('article');row.innerHTML='<button class="view"><img src="'+url+'" alt="'+title+', '+kind.value+'"></button><div class="row"><button>'+title+'</button><button>Вся серия ↗</button></div>';row.querySelector('.view').onclick=()=>{let m=new Image();m.src=url;m.alt=title;$('dialog div').replaceChildren(m);dlg.showModal()};if(k===7)animatedIllustration(row,i,eventIndex,styleIndex,url,title);if(k===6)digitalBoard(row,eventIndex,styleIndex,url,title);row.querySelectorAll('.row button').forEach(b=>b.onclick=()=>{e=eventIndex;s=styleIndex;story=k===2;if(k===6)live=true;clearMotion();panel.hidden=true;intro.hidden=true;render();scrollTo(0,0)});grid.append(row)}if(k>=6)syncMotion()}
-$('#compare').onclick=()=>{previousY=scrollY;panel.hidden=false;document.body.classList.remove('paused');setOpening(e,s,false);vid.pause();populate();scrollTo(0,0);axis.focus({preventScroll:true})};$('#back').onclick=()=>{if(['#digital','#illustrations'].includes(location.hash))history.replaceState(null,'',location.pathname+location.search);clearMotion();panel.hidden=true;play();scrollTo(0,previousY);$('#compare').focus({preventScroll:true})};axis.onchange=populate;fixed.onchange=kind.onchange=drawGrid;document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!panel.hidden&&!dlg.open)$('#back').click()});
-function show(i){let m=document.createElement(i<0?'video':'img');m.src=i<0?movies[e]:path(i);if(i<0){m.controls=m.autoplay=m.muted=m.playsInline=true}m.alt=names[e];$('dialog div').replaceChildren(m);dlg.showModal();play()}
+function drawGrid(){clearMotion();const a=axis.selectedIndex,k=kind.selectedIndex,f=fixed.selectedIndex;toggleMotion.hidden=k<6&&k!==2;grid.classList.toggle('stories',k===2);grid.classList.toggle('animatedArt',k===7);grid.classList.toggle('digital',k===6);grid.classList.toggle('wide',k===0||k===5||k===6);grid.replaceChildren();
+for(let i=0;i<4;i++){let eventIndex=a?f:i,styleIndex=a?i:f,n=eventIndex*4+styleIndex,title=(a?titles:names)[i],url='media/'+[n+'3',n+'2','story'+n,n+'0',n+'1','hero'+n,n+'3','hero'+n][k]+'.webp';let row=document.createElement('article');row.innerHTML='<button class="view"><img src="'+url+'" alt="'+title+', '+kind.value+'"></button><div class="row"><button>'+title+'</button><button>Вся серия ↗</button></div>';row.querySelector('.view').onclick=()=>{let m=new Image();m.src=url;m.alt=title;$('dialog div').replaceChildren(m);dlg.showModal()};if(k===2)animatedStory(row,i,eventIndex,styleIndex,title);if(k===7)animatedIllustration(row,i,eventIndex,styleIndex,url,title);if(k===6)digitalBoard(row,eventIndex,styleIndex,url,title);row.querySelectorAll('.row button').forEach(b=>b.onclick=()=>{e=eventIndex;s=styleIndex;story=k===2;if(k===6)live=true;clearMotion();panel.hidden=true;intro.hidden=true;render();scrollTo(0,0)});grid.append(row)}if(k===2||k>=6)syncMotion()}
+$('#compare').onclick=()=>{previousY=scrollY;if(story&&intro.hidden)kind.selectedIndex=2;panel.hidden=false;document.body.classList.remove('paused');setOpening(e,s,false);vid.pause();populate();scrollTo(0,0);axis.focus({preventScroll:true})};$('#back').onclick=()=>{if(['#digital','#illustrations','#stories'].includes(location.hash))history.replaceState(null,'',location.pathname+location.search);clearMotion();panel.hidden=true;play();scrollTo(0,previousY);$('#compare').focus({preventScroll:true})};axis.onchange=populate;fixed.onchange=kind.onchange=drawGrid;document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!panel.hidden&&!dlg.open)$('#back').click()});
+function show(i){
+ if(i===2&&story){
+  $('dialog div').replaceChildren(phonePlayer.root);dlg.showModal();play();
+  dlg.addEventListener('close',()=>{$('.feed').append(phonePlayer.root);play()},{once:true});
+  return
+ }
+ let m=document.createElement(i<0?'video':'img');m.src=i<0?movies[e]:path(i);if(i<0){m.controls=m.autoplay=m.muted=m.playsInline=true}m.alt=names[e];$('dialog div').replaceChildren(m);dlg.showModal();play()}
 dlg.onclick=ev=>{if(ev.target.tagName!=='VIDEO')dlg.close()};dlg.onclose=()=>{$('dialog div').replaceChildren();if(panel.hidden)play()};all('.scene').forEach((n,i)=>n.onclick=()=>show(i===0&&film?-1:[3,0,1,2][i]));all('.label button').forEach((b,i)=>b.onclick=()=>show(i));$('#movie').onclick=()=>show(-1);$('#flat').onclick=()=>show(3);render();
 const ctx=$('.screen canvas').getContext('2d');let last=0,onscreen=true;new IntersectionObserver(([a])=>onscreen=a.isIntersecting).observe(screenEl);
 function frame(now){requestAnimationFrame(frame);if(now-last<32)return;let dt=Math.min(.05,(now-last)/1000);last=now;if(!panel.hidden||!intro.hidden||!onscreen||paused||film||!live||dlg.open)return;time+=dt;if(model){cup(time);return}paintOrbits(ctx,time,s)}function paintOrbits(ctx,time,s){ctx.clearRect(0,0,1300,650);let side=s>1;for(let k of [-1,1]){let tilt=.42*Math.sin(time*.55+k)+k*.55,rx=side?187:392,ry=rx*(.43+.14*Math.cos(time*.62+k));for(let j=0;j<160;j++){let a=j*Math.PI/80+time*.73*k,z=Math.sin(a),r=1/(1-.16*z),x=rx*Math.cos(a)*r,y=ry*z*r,X=(side?198:650)+x*Math.cos(tilt)-y*Math.sin(tilt),Y=325+x*Math.sin(tilt)+y*Math.cos(tilt);if(!j){ctx.beginPath();ctx.moveTo(X,Y);continue}ctx.lineTo(X,Y);ctx.lineWidth=(1+z*.55)*(j<20?3:1.1);ctx.strokeStyle=(s%2?'rgba(43,130,178,':'rgba(255,255,255,')+((j<20?.67-j*.028:.19)*(z<0?.23:1))+')';ctx.stroke();ctx.beginPath();ctx.moveTo(X,Y);if(j===1){ctx.save();ctx.shadowBlur=18;ctx.shadowColor='white';ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(X,Y,5*r,0,7);ctx.fill();ctx.restore();ctx.beginPath();ctx.moveTo(X,Y)}}}}requestAnimationFrame(frame);render();if(location.hash==="#illustrations")kind.selectedIndex=7;
-if(["#digital","#illustrations"].includes(location.hash))$("#compare").click()
+if(location.hash==="#stories")kind.selectedIndex=2;
+if(["#digital","#illustrations","#stories"].includes(location.hash))$("#compare").click()
 </script></html>
