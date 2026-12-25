@@ -83,6 +83,25 @@ dialog .screen{width:min(94vw,160vh)}
 
 #variants.digital{margin-inline:auto}#variants.digital .screen:before,dialog .screen:before{display:none}
 @media(max-width:780px) and (orientation:portrait){body:has(#comparison:not([hidden]) .digital) header{display:none}#variants.digital{max-width:min(92vw,calc(50dvh - 121px))}}
+
+#variants.animatedArt{grid-template-columns:repeat(2,minmax(0,1fr));width:min(100%,93dvh);margin:auto;gap:1.6dvh 1.4vw}
+#variants.animatedArt .view,.artPreview{display:block;width:100%}
+.artPreview .visual{display:block;aspect-ratio:1.35}
+#variants.animatedArt .artPreview img,dialog .artPreview img{width:100%;height:100%;max-height:none;object-fit:cover}
+.artPreview .visual.running img{visibility:hidden}
+.artPreview[data-mode="2"] .visual{background:linear-gradient(90deg,var(--tone) 35%,white 35%)}
+.artPreview[data-mode="2"] video{filter:url(#paperKey)}
+dialog .artPreview{width:min(92vw,108dvh)}
+#variants.animatedArt .row{gap:6px}
+@media(max-width:780px){
+ #comparison:has(.animatedArt) .filters{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px 10px}
+ #comparison:has(.animatedArt) select{width:100%;font-size:14px;padding:0}
+ #comparison:has(.animatedArt) #fixed{max-width:38vw}
+ #variants.animatedArt{gap:22px 12px;width:100%}
+ #variants.animatedArt .row{flex-direction:column;align-items:start;font-size:14px}
+ #variants.animatedArt .row button:last-child{font-size:12px}
+}
+@media(max-height:560px) and (orientation:landscape){#variants.animatedArt{width:min(100%,115dvh)}}
 </style>
 <header><strong>экспокрым</strong><span>Айдентика 2027</span><button id="compare">Сравнить</button><button id="home">Все концепции</button><button id="pause">Пауза</button></header>
 <section id="intro"><div class="row"><h2>Выберите концепцию</h2><select id="introEvent" aria-label="Мероприятие для сравнения"></select></div><div id="choices"></div></section><nav><select aria-label="Мероприятие" id="event"></select><div id="styles" role="group" aria-label="Концепция"></div></nav>
@@ -94,7 +113,7 @@ dialog .screen{width:min(94vw,160vh)}
 <section class="social"><div><h2>В ленте</h2><div class="formats"><button id="post">Пост</button><button id="story">Сторис</button></div><p></p><div class="label"><button>Баннер 1000×1000 ↗</button></div></div><div class="scene phone"><div class="photo"><div class="feed"><b>Экспокрым</b><img class="art"><svg viewBox="0 0 92 24" stroke="currentColor" stroke-width="1.7" fill="none"><path d="M12 21Q-5 9 4 4Q8 1 12 6Q17 1 21 5Q27 10 12 21ZM37 21L38 17A9 9 0 1 1 42 20ZM68 6L89 2L82 22L78 12Z M78 12L89 2"/></svg><span></span></div></div></div></section><section id="events"><h2>Мероприятия</h2><div></div></section></main>
 <footer>Экспокрым / 2027<button id="next">Следующее мероприятие ↑</button></footer>
 <section id="comparison" hidden><div class="row"><h2>Сравнение</h2><button id="back">Вернуться ×</button></div>
-<div class="filters"><select id="axis" aria-label="Что сравнить"><option>Мероприятия</option><option>Концепции</option></select><select id="fixed" aria-label="Общее для сравнения"></select><select id="kind" aria-label="Носитель"><option>Билборд 6×3 м</option><option>Пост</option><option>Сторис</option><option>Диплом</option><option>Бейдж</option><option>Иллюстрация</option><option selected>Цифровой щит</option></select><button id="motionToggle">Пауза</button></div><div id="variants"></div></section>
+<div class="filters"><select id="axis" aria-label="Что сравнить"><option>Мероприятия</option><option>Концепции</option></select><select id="fixed" aria-label="Общее для сравнения"></select><select id="kind" aria-label="Носитель"><option>Билборд 6×3 м</option><option>Пост</option><option>Сторис</option><option>Диплом</option><option>Бейдж</option><option>Иллюстрация</option><option selected>Цифровой щит</option><option>Иллюстрации в движении</option></select><button id="motionToggle">Пауза</button></div><div id="variants"></div></section>
 <dialog><button>Закрыть ×</button><div></div></dialog>
 <svg aria-hidden="true" width="0" height="0" style="position:absolute"><defs><filter id="paperKey" color-interpolation-filters="sRGB" x="0%" y="0%" width="100%" height="100%"><feColorMatrix type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  -2.5 -2.5 -2.5 0 6.95"/></filter></defs></svg>
 <script src="media/opening.js"></script><script src="media/three.min.js"></script><script src="media/cup.js"></script><script>
@@ -130,7 +149,31 @@ function populate(){fixed.replaceChildren();(axis.selectedIndex?names:titles).fo
 const toggleMotion=$('#motionToggle');
 let comparisonCup,comparisonSurface,comparisonClock=0,comparisonPaused=paused,comparisonRaf=0,comparisonLast=0;
 const motionCells=[];
+
+const artPlayers=[];
+function animatedIllustration(row,slot,i,k,url,title){
+ const button=row.querySelector('.view');
+ if(!artPlayers[slot]){
+  const root=document.createElement('span');
+  root.className='artPreview';
+  root.innerHTML='<span class="visual"><img alt=""></span>';
+  artPlayers[slot]={root,update:createOpening(root.firstChild)};
+ }
+ const {root,update}=artPlayers[slot];
+ root.dataset.mode=k;
+ root.style.setProperty('--tone',['#00633e','#006473','#971d12','#0056ae'][i]);
+ root.querySelector('img').src=url;
+ button.setAttribute('aria-label','Увеличить иллюстрацию · '+title);
+ button.replaceChildren(root);
+ motionCells.push({root,setPlaying:on=>update(i,k,on)});
+ button.onclick=()=>{
+  $('dialog div').replaceChildren(root);
+  dlg.showModal();syncMotion();
+  dlg.addEventListener('close',()=>{button.append(root);syncMotion()},{once:true});
+ };
+}
 function clearMotion(){
+ for(const c of motionCells)c.setPlaying?.(false);
  cancelAnimationFrame(comparisonRaf);comparisonRaf=0;comparisonClock=0;comparisonLast=0;
  for(const cell of motionCells){if(cell.video){cell.video.pause();cell.video.removeAttribute('src');cell.video.load()}}
  motionCells.length=0;
@@ -151,10 +194,11 @@ function syncMotion(){
  toggleMotion.textContent=comparisonPaused?'Воспроизвести':'Пауза';
  panel.classList.toggle('frozen',stop);
  for(const cell of motionCells){
+  if(cell.setPlaying){cell.setPlaying(!stop);continue}
   cell.root.getAnimations({subtree:true}).forEach(a=>stop?a.pause():a.play());
   if(cell.video){if(stop)cell.video.pause();else cell.video.play().catch(()=>{})}
  }
- if(!stop&&motionCells.length){comparisonLast=performance.now();comparisonRaf=requestAnimationFrame(motionTick)}
+ if(!stop&&motionCells.some(c=>c.isCup||c.ctx)){comparisonLast=performance.now();comparisonRaf=requestAnimationFrame(motionTick)}
 }
 toggleMotion.onclick=()=>{comparisonPaused=!comparisonPaused;syncMotion()};
 document.addEventListener('visibilitychange',()=>{if(motionCells.length)syncMotion()});
@@ -190,11 +234,12 @@ function digitalBoard(row,eventIndex,style,url,title){
   dlg.addEventListener('close',()=>{button.append(root);syncMotion()},{once:true})
  };
 }
-function drawGrid(){clearMotion();const a=axis.selectedIndex,k=kind.selectedIndex,f=fixed.selectedIndex;toggleMotion.hidden=k!==6;grid.classList.toggle('digital',k===6);grid.classList.toggle('wide',k===0||k===5||k===6);grid.replaceChildren();
-for(let i=0;i<4;i++){let eventIndex=a?f:i,styleIndex=a?i:f,n=eventIndex*4+styleIndex,title=(a?titles:names)[i],url='media/'+[n+'3',n+'2','story'+n,n+'0',n+'1','hero'+n,n+'3'][k]+'.webp';let row=document.createElement('article');row.innerHTML='<button class="view"><img src="'+url+'" alt="'+title+', '+kind.value+'"></button><div class="row"><button>'+title+'</button><button>Вся серия ↗</button></div>';row.querySelector('.view').onclick=()=>{let m=new Image();m.src=url;m.alt=title;$('dialog div').replaceChildren(m);dlg.showModal()};if(k===6)digitalBoard(row,eventIndex,styleIndex,url,title);row.querySelectorAll('.row button').forEach(b=>b.onclick=()=>{e=eventIndex;s=styleIndex;story=k===2;if(k===6)live=true;clearMotion();panel.hidden=true;intro.hidden=true;render();scrollTo(0,0)});grid.append(row)}if(k===6)syncMotion()}
-$('#compare').onclick=()=>{previousY=scrollY;panel.hidden=false;document.body.classList.remove('paused');setOpening(e,s,false);vid.pause();populate();scrollTo(0,0);axis.focus({preventScroll:true})};$('#back').onclick=()=>{if(location.hash==='#digital')history.replaceState(null,'',location.pathname+location.search);clearMotion();panel.hidden=true;play();scrollTo(0,previousY);$('#compare').focus({preventScroll:true})};axis.onchange=populate;fixed.onchange=kind.onchange=drawGrid;document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!panel.hidden&&!dlg.open)$('#back').click()});
+function drawGrid(){clearMotion();const a=axis.selectedIndex,k=kind.selectedIndex,f=fixed.selectedIndex;toggleMotion.hidden=k<6;grid.classList.toggle('animatedArt',k===7);grid.classList.toggle('digital',k===6);grid.classList.toggle('wide',k===0||k===5||k===6);grid.replaceChildren();
+for(let i=0;i<4;i++){let eventIndex=a?f:i,styleIndex=a?i:f,n=eventIndex*4+styleIndex,title=(a?titles:names)[i],url='media/'+[n+'3',n+'2','story'+n,n+'0',n+'1','hero'+n,n+'3','hero'+n][k]+'.webp';let row=document.createElement('article');row.innerHTML='<button class="view"><img src="'+url+'" alt="'+title+', '+kind.value+'"></button><div class="row"><button>'+title+'</button><button>Вся серия ↗</button></div>';row.querySelector('.view').onclick=()=>{let m=new Image();m.src=url;m.alt=title;$('dialog div').replaceChildren(m);dlg.showModal()};if(k===7)animatedIllustration(row,i,eventIndex,styleIndex,url,title);if(k===6)digitalBoard(row,eventIndex,styleIndex,url,title);row.querySelectorAll('.row button').forEach(b=>b.onclick=()=>{e=eventIndex;s=styleIndex;story=k===2;if(k===6)live=true;clearMotion();panel.hidden=true;intro.hidden=true;render();scrollTo(0,0)});grid.append(row)}if(k>=6)syncMotion()}
+$('#compare').onclick=()=>{previousY=scrollY;panel.hidden=false;document.body.classList.remove('paused');setOpening(e,s,false);vid.pause();populate();scrollTo(0,0);axis.focus({preventScroll:true})};$('#back').onclick=()=>{if(['#digital','#illustrations'].includes(location.hash))history.replaceState(null,'',location.pathname+location.search);clearMotion();panel.hidden=true;play();scrollTo(0,previousY);$('#compare').focus({preventScroll:true})};axis.onchange=populate;fixed.onchange=kind.onchange=drawGrid;document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!panel.hidden&&!dlg.open)$('#back').click()});
 function show(i){let m=document.createElement(i<0?'video':'img');m.src=i<0?movies[e]:path(i);if(i<0){m.controls=m.autoplay=m.muted=m.playsInline=true}m.alt=names[e];$('dialog div').replaceChildren(m);dlg.showModal();play()}
 dlg.onclick=ev=>{if(ev.target.tagName!=='VIDEO')dlg.close()};dlg.onclose=()=>{$('dialog div').replaceChildren();if(panel.hidden)play()};all('.scene').forEach((n,i)=>n.onclick=()=>show(i===0&&film?-1:[3,0,1,2][i]));all('.label button').forEach((b,i)=>b.onclick=()=>show(i));$('#movie').onclick=()=>show(-1);$('#flat').onclick=()=>show(3);render();
 const ctx=$('.screen canvas').getContext('2d');let last=0,onscreen=true;new IntersectionObserver(([a])=>onscreen=a.isIntersecting).observe(screenEl);
-function frame(now){requestAnimationFrame(frame);if(now-last<32)return;let dt=Math.min(.05,(now-last)/1000);last=now;if(!panel.hidden||!intro.hidden||!onscreen||paused||film||!live||dlg.open)return;time+=dt;if(model){cup(time);return}paintOrbits(ctx,time,s)}function paintOrbits(ctx,time,s){ctx.clearRect(0,0,1300,650);let side=s>1;for(let k of [-1,1]){let tilt=.42*Math.sin(time*.55+k)+k*.55,rx=side?187:392,ry=rx*(.43+.14*Math.cos(time*.62+k));for(let j=0;j<160;j++){let a=j*Math.PI/80+time*.73*k,z=Math.sin(a),r=1/(1-.16*z),x=rx*Math.cos(a)*r,y=ry*z*r,X=(side?198:650)+x*Math.cos(tilt)-y*Math.sin(tilt),Y=325+x*Math.sin(tilt)+y*Math.cos(tilt);if(!j){ctx.beginPath();ctx.moveTo(X,Y);continue}ctx.lineTo(X,Y);ctx.lineWidth=(1+z*.55)*(j<20?3:1.1);ctx.strokeStyle=(s%2?'rgba(43,130,178,':'rgba(255,255,255,')+((j<20?.67-j*.028:.19)*(z<0?.23:1))+')';ctx.stroke();ctx.beginPath();ctx.moveTo(X,Y);if(j===1){ctx.save();ctx.shadowBlur=18;ctx.shadowColor='white';ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(X,Y,5*r,0,7);ctx.fill();ctx.restore();ctx.beginPath();ctx.moveTo(X,Y)}}}}requestAnimationFrame(frame);render();if(location.hash==="#digital")$("#compare").click()
+function frame(now){requestAnimationFrame(frame);if(now-last<32)return;let dt=Math.min(.05,(now-last)/1000);last=now;if(!panel.hidden||!intro.hidden||!onscreen||paused||film||!live||dlg.open)return;time+=dt;if(model){cup(time);return}paintOrbits(ctx,time,s)}function paintOrbits(ctx,time,s){ctx.clearRect(0,0,1300,650);let side=s>1;for(let k of [-1,1]){let tilt=.42*Math.sin(time*.55+k)+k*.55,rx=side?187:392,ry=rx*(.43+.14*Math.cos(time*.62+k));for(let j=0;j<160;j++){let a=j*Math.PI/80+time*.73*k,z=Math.sin(a),r=1/(1-.16*z),x=rx*Math.cos(a)*r,y=ry*z*r,X=(side?198:650)+x*Math.cos(tilt)-y*Math.sin(tilt),Y=325+x*Math.sin(tilt)+y*Math.cos(tilt);if(!j){ctx.beginPath();ctx.moveTo(X,Y);continue}ctx.lineTo(X,Y);ctx.lineWidth=(1+z*.55)*(j<20?3:1.1);ctx.strokeStyle=(s%2?'rgba(43,130,178,':'rgba(255,255,255,')+((j<20?.67-j*.028:.19)*(z<0?.23:1))+')';ctx.stroke();ctx.beginPath();ctx.moveTo(X,Y);if(j===1){ctx.save();ctx.shadowBlur=18;ctx.shadowColor='white';ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(X,Y,5*r,0,7);ctx.fill();ctx.restore();ctx.beginPath();ctx.moveTo(X,Y)}}}}requestAnimationFrame(frame);render();if(location.hash==="#illustrations")kind.selectedIndex=7;
+if(["#digital","#illustrations"].includes(location.hash))$("#compare").click()
 </script></html>
