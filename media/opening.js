@@ -44,7 +44,7 @@ function createOpening(root) {
  function sync(){
    active=enabled&&seen&&!document.hidden&&event>=0;
    if(!active){clip.pause();cancelAnimationFrame(raf);raf=0;return}
-   if(style>=2&&event!==2){clip.play().catch(()=>{});return}
+   if((style>=2&&event!==2)||(event===0&&style===0)){clip.play().catch(()=>{});return}
    if(!raf){last=performance.now();raf=requestAnimationFrame(draw)}
  }
  function update(i,k,on){
@@ -52,7 +52,7 @@ function createOpening(root) {
    if(event!==i||style!==k){
     clip.pause();cancelAnimationFrame(raf);raf=0;elapsed=0;event=i;style=k;
     root.classList.remove('running');stage.replaceChildren();
-    if(k<2){stage.append(glass);orbit(0)}
+    if(k<2&&!(i===0&&k===0)){stage.append(glass);orbit(0)}
     else if(i===2){
      try{
       if(!cupRender){cupRender=makeCup(stage);cupCanvas=stage.lastChild;cupCanvas.className='openingCup'}
@@ -61,7 +61,7 @@ function createOpening(root) {
     }else{
      stage.append(clip);
      clip.onloadeddata=()=>{if(event===i&&style===k)root.classList.add('running')};
-     if(clip.getAttribute('src')!==movies[i])clip.src=movies[i];else if(clip.readyState>=2)clip.onloadeddata()
+     const source=movieFor(i,k);if(clip.getAttribute('src')!==source)clip.src=source;else if(clip.readyState>=2)clip.onloadeddata()
     }
    }
    sync()
