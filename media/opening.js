@@ -6,7 +6,7 @@ function createOpening(root) {
  clip.muted=true;clip.loop=true;clip.playsInline=true;clip.preload='metadata';
  glass.width=1200;glass.height=888;
  const g=glass.getContext('2d'),tau=Math.PI*2;
- let event=-1,style=-1,seen=false,enabled=false,active=false,cupRender,cupCanvas,elapsed=0,last=0,raf=0;
+ let scene=false,event=-1,style=-1,seen=false,enabled=false,active=false,cupRender,cupCanvas,elapsed=0,last=0,raf=0;
  function orbit(t){
    g.clearRect(0,0,1200,888);
    const light=style===1, ink=['35,151,84','10,145,148','204,57,34','27,129,220'][event];
@@ -44,16 +44,20 @@ function createOpening(root) {
  function sync(){
    active=enabled&&seen&&!document.hidden&&event>=0;
    if(!active){clip.pause();cancelAnimationFrame(raf);raf=0;return}
+   if(scene)return;
    if(style!==1){clip.play().catch(()=>{});return}
    if(!raf){last=performance.now();raf=requestAnimationFrame(draw)}
  }
  function update(i,k,on){
    enabled=on;
-   if(event!==i||style!==k){
+   const photo=root.classList.contains('visual')&&!!photoArt(i,k);
+   if(event!==i||style!==k||photo!==scene){
+    scene=photo;root.classList.toggle('photoScene',scene);setRings(root,scene?i:null);
+    clip.onloadeddata=null;
     clip.pause();cancelAnimationFrame(raf);raf=0;elapsed=0;event=i;style=k;
     root.classList.remove('running');stage.replaceChildren();
     root.dataset.event=i;
-    if(k===1){stage.append(glass);orbit(0)}
+    if(scene){clip.removeAttribute("src");clip.load()}else if(k===1){stage.append(glass);orbit(0)}
     else{stage.append(clip);
      clip.onloadeddata=()=>{if(event===i&&style===k)root.classList.add('running')};
      const source=movieFor(i,k);if(clip.getAttribute('src')!==source)clip.src=source;else if(clip.readyState>=2)clip.onloadeddata()
