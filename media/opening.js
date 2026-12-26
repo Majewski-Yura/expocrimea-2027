@@ -44,7 +44,7 @@ function createOpening(root) {
  function sync(){
    active=enabled&&seen&&!document.hidden&&event>=0;
    if(!active){clip.pause();cancelAnimationFrame(raf);raf=0;return}
-   if((style>=2&&event!==2)||(event===0&&style===0)){clip.play().catch(()=>{});return}
+   if((style>=2&&event!==2)||(style===0)){clip.play().catch(()=>{});return}
    if(!raf){last=performance.now();raf=requestAnimationFrame(draw)}
  }
  function update(i,k,on){
@@ -52,8 +52,8 @@ function createOpening(root) {
    if(event!==i||style!==k){
     clip.pause();cancelAnimationFrame(raf);raf=0;elapsed=0;event=i;style=k;
     root.classList.remove('running');stage.replaceChildren();
-    if(k<2&&!(i===0&&k===0)){stage.append(glass);orbit(0)}
-    else if(i===2){
+    if(k===1){stage.append(glass);orbit(0)}
+    else if(i===2&&k!==0){
      try{
       if(!cupRender){cupRender=makeCup(stage);cupCanvas=stage.lastChild;cupCanvas.className='openingCup'}
       stage.append(cupCanvas);cupRender(0);root.classList.add('running')
